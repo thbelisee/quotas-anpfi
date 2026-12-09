@@ -1,0 +1,134 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Quotas ANPFI par région</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: en-tête, 4 indicateurs, 3 tableaux région x type de PSF défilables, région figée à gauche */
+:root{
+ --bg:#f5f7fa; --surface:#ffffff; --fg:#14202e; --muted:#5b6b7d; --line:#d9e0e8;
+ --head:#1d4466; --head-fg:#ffffff; --sub:#e3edf6; --sub-fg:#1d3550; --tot:#dbe6f1;
+ --accent:#1d4466;
+ --font:'Figtree',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --bg:#0f1720; --surface:#16212d; --fg:#e8eef5; --muted:#93a3b5; --line:#2a3846;
+ --head:#2b5b86; --head-fg:#fff; --sub:#1f3144; --sub-fg:#cfe0f0; --tot:#233a52; --accent:#7fb4e6; color-scheme:dark}}
+:root[data-theme="dark"]{
+ --bg:#0f1720; --surface:#16212d; --fg:#e8eef5; --muted:#93a3b5; --line:#2a3846;
+ --head:#2b5b86; --head-fg:#fff; --sub:#1f3144; --sub-fg:#cfe0f0; --tot:#233a52; --accent:#7fb4e6; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);padding-block:24px 48px;
+ padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));font-size:14px}
+.wrap{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-size:clamp(22px,3.4vw,30px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:6px 0 0;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
+.kpi .l{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.kpi .v{font-family:var(--mono);font-size:26px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+section h2{font-size:15px;margin:0 0 8px;font-weight:600}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:6px 8px;text-align:center;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap}
+tr>*:last-child{border-right:0}
+thead th{background:var(--head);color:var(--head-fg);font-weight:600}
+thead tr.s th{background:var(--sub);color:var(--sub-fg);font-size:12px}
+th.reg,td.reg{position:sticky;left:0;z-index:2;text-align:left;font-weight:600;min-width:112px}
+td.reg{background:var(--surface)}
+thead th.reg{background:var(--head);z-index:3}
+td.n{font-family:var(--mono);font-weight:500}
+td.t{font-family:var(--mono);font-weight:600;color:#1b1b1b}
+.gs{border-left:2px solid var(--head)}
+tfoot td{font-weight:700;background:var(--tot);border-bottom:0}
+tfoot td.reg{background:var(--tot)}
+tfoot td.t{color:#1b1b1b}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.gr{display:flex;align-items:center;gap:10px}
+.note{color:var(--muted);font-size:12px;line-height:1.5;max-width:75ch}
+.enq th.reg,.enq td.reg{min-width:96px;max-width:96px}
+.enq th.en,.enq td.en{position:sticky;left:96px;z-index:2;text-align:left;min-width:190px;background:var(--surface);font-weight:500}
+.enq thead th.en{background:var(--head);z-index:3}
+.enq td.rowspan{vertical-align:middle}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.filters label{font-size:12px;color:var(--muted)}
+select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;background:var(--surface);color:var(--fg)}
+td.dim{color:var(--muted)}
+</style>
+
+<div class="wrap">
+ <header>
+  <h1>Quotas par région et type de PSF</h1>
+  <p class="sub">Enquête de satisfaction des usagers ANPFI · <span id="asof"></span> · <span id="nres"></span> fiches collectées (dont <span id="norg"></span> organisations)</p>
+ </header>
+ <div class="kpis" id="kpis"></div>
+ <div class="legend" id="legend"></div>
+ <section><h2>Vue d'ensemble : régimes de protection sociale, marché institutionnel et services financiers</h2><div class="scroll"><table id="t1"></table></div></section>
+ <section><h2>Quota par enquêteur, par PSF et par région</h2>
+  <div class="filters"><label for="fr">Région</label><select id="fr"></select><label for="fe">Enquêteur</label><select id="fe"></select></div>
+  <div class="scroll"><table id="t2" class="enq"></table></div></section>
+ <p class="note">Les quotas prévus sont fixes. Usagers individuels : la catégorie de PSF est celle de la question C3 (institution principale évaluée) ; si C3 est vide, on prend la catégorie de c_nom ; sans équivalent, la fiche n'est pas comptée. Usagers institutionnels ou marchands : comptés dans la colonne Marché/Institution. Les données reposent uniquement sur la base ANPFI corrigée du 09 décembre 2026 (1 396 formulaires). Pour éviter tout biais, un réalisé qui dépasse le quota est ramené au quota (taux plafonné à 100 %), dans la vue d'ensemble comme dans le suivi par enquêteur. Dans le suivi par enquêteur, le quota prévu est celui de la région et le taux d'un enquêteur = son réalisé ÷ ce quota ; la ligne TOTAL additionne les enquêteurs de chaque région sans dépasser le quota de cette région. Les totaux par enquêteur additionnent les quotas des régions où il a collecté.</p>
+</div>
+<script>
+const D={"regions": ["Bankui", "Djôrô", "Goulmou", "Guiriko", "Kadiogo", "Kuilsé", "Liptako", "Nakambé", "Nando", "Nazinon", "Oubri", "Sirba", "Soum", "Sourou", "Tannounyan", "Tapoa", "Yaadga"], "g1": ["CARFO", "CNSS", "CNAMU", "Marché/Institution"], "g2": ["Banque", "IMF", "Assurance", "Mobile money", "POSTE-BF"], "plan": {"CARFO": [20, 24, 18, 30, 39, 22, 5, 26, 23, 20, 20, 7, 4, 6, 7, 6, 23], "CNSS": [14, 18, 12, 34, 42, 27, 25, 21, 18, 16, 16, 16, 14, 16, 16, 16, 29], "CNAMU": [0, 0, 0, 115, 185, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Marché/Institution": [13, 13, 16, 60, 140, 12, 15, 11, 11, 8, 8, 18, 11, 12, 12, 16, 24], "Banque": [25, 9, 20, 60, 126, 23, 20, 29, 23, 6, 20, 7, 5, 7, 36, 7, 27], "IMF": [27, 20, 11, 43, 102, 26, 15, 24, 33, 21, 19, 21, 15, 19, 18, 21, 34], "Assurance": [23, 7, 21, 31, 66, 25, 4, 28, 16, 5, 5, 5, 4, 5, 24, 5, 7], "Mobile money": [19, 28, 14, 63, 89, 34, 20, 37, 37, 29, 29, 25, 19, 29, 24, 23, 31], "POSTE-BF": [16, 18, 15, 23, 28, 18, 15, 19, 18, 16, 16, 17, 15, 16, 16, 16, 18]}, "real": {"CARFO": [4, 0, 9, 8, 17, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "CNSS": [2, 0, 12, 34, 0, 28, 5, 4, 11, 4, 3, 2, 0, 13, 6, 0, 11], "CNAMU": [0, 0, 0, 22, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "Marché/Institution": [1, 3, 10, 2, 78, 12, 1, 0, 1, 4, 1, 3, 0, 0, 13, 0, 6], "Banque": [25, 4, 20, 26, 18, 24, 4, 12, 21, 1, 19, 5, 0, 1, 8, 0, 23], "IMF": [14, 9, 11, 27, 7, 25, 2, 1, 22, 13, 8, 3, 0, 0, 18, 0, 5], "Assurance": [3, 0, 17, 1, 15, 3, 0, 2, 16, 1, 0, 0, 0, 1, 2, 0, 4], "Mobile money": [17, 25, 25, 43, 65, 35, 5, 39, 57, 16, 22, 22, 0, 37, 15, 0, 26], "POSTE-BF": [5, 17, 17, 22, 3, 3, 4, 6, 12, 10, 16, 13, 0, 6, 0, 0, 17]}, "enq": {"Bankui": [{"e": "OUEDRAOGO MAHAMADY", "v": {"Assurance": 2, "Banque": 15, "CARFO": 1, "CNSS": 1, "IMF": 7, "Marché/Institution": 1, "Mobile money": 11, "POSTE-BF": 4}}, {"e": "ZONOU Alexis Rachid", "v": {"Assurance": 1, "Banque": 10, "CARFO": 3, "CNSS": 1, "IMF": 7, "Mobile money": 6, "POSTE-BF": 1}}], "Djôrô": [{"e": "Hien Opportune", "v": {"Banque": 4, "IMF": 9, "Marché/Institution": 3, "Mobile money": 21, "POSTE-BF": 17}}, {"e": "ZONGO Lassané", "v": {"Mobile money": 4}}], "Goulmou": [{"e": "LOMPO Modiempo Dieudonne Hippolyte", "v": {"Assurance": 7, "Banque": 11, "CARFO": 9, "IMF": 5, "Marché/Institution": 2, "Mobile money": 23, "POSTE-BF": 2}}, {"e": "THIOMBIANO Foldia", "v": {"Assurance": 10, "Banque": 9, "CNSS": 12, "IMF": 6, "Marché/Institution": 8, "Mobile money": 2, "POSTE-BF": 15}}], "Guiriko": [{"e": "Ouedraogo Moumouni", "v": {"Banque": 2, "IMF": 25, "Mobile money": 18}}, {"e": "Pale Achille Japhet", "v": {"Banque": 2, "CNAMU": 15, "CNSS": 15, "POSTE-BF": 6}}, {"e": "PALENFO Sié", "v": {"Banque": 1, "CARFO": 8, "CNAMU": 7, "CNSS": 19, "POSTE-BF": 4}}, {"e": "Palm Sami", "v": {"Assurance": 1, "Banque": 6, "Marché/Institution": 2, "Mobile money": 12, "POSTE-BF": 12}}, {"e": "PARE Cherifa", "v": {"Banque": 15, "IMF": 2, "Mobile money": 13}}], "Kadiogo": [{"e": "Dakio Sadrac", "v": {"Banque": 7}}, {"e": "DEMIAN Bassirou", "v": {"Banque": 3, "CNAMU": 4, "IMF": 6, "Marché/Institution": 12, "Mobile money": 11}}, {"e": "Gango Élodie", "v": {"Banque": 4, "Marché/Institution": 7, "Mobile money": 7}}, {"e": "Moulane Boureima", "v": {"Assurance": 5, "CARFO": 9, "Marché/Institution": 15, "Mobile money": 10}}, {"e": "Noba Eloi", "v": {"Assurance": 10, "Banque": 1, "CARFO": 8, "Marché/Institution": 10, "Mobile money": 15}}, {"e": "OUEDRAOGO Fadilatou", "v": {"Marché/Institution": 4, "Mobile money": 2, "POSTE-BF": 1}}, {"e": "Ouedraogo Gloria", "v": {"Marché/Institution": 14, "Mobile money": 9}}, {"e": "SAWADOGO Ferdinand", "v": {"Banque": 3, "IMF": 1, "Marché/Institution": 16, "Mobile money": 11, "POSTE-BF": 2}}], "Kuilsé": [{"e": "Bahadio Ali", "v": {"Banque": 12, "CARFO": 11, "CNSS": 16, "IMF": 13, "Marché/Institution": 7, "Mobile money": 19, "POSTE-BF": 3}}, {"e": "NIKIEMA ADIATATOU", "v": {"Assurance": 3, "Banque": 12, "CARFO": 5, "CNSS": 12, "IMF": 12, "Marché/Institution": 5, "Mobile money": 16}}], "Liptako": [{"e": "ALHASSANE AG HALIL", "v": {"Banque": 4, "IMF": 1, "Mobile money": 5}}, {"e": "SOW Abdouramane", "v": {"CNSS": 5, "IMF": 1, "Marché/Institution": 1, "POSTE-BF": 4}}], "Nakambé": [{"e": "SOMTORE/OUANGRE Ursule", "v": {"Banque": 3, "Mobile money": 7, "POSTE-BF": 1}}, {"e": "ZOMBRE Armand", "v": {"Assurance": 2, "Banque": 9, "CNSS": 4, "IMF": 1, "Mobile money": 32, "POSTE-BF": 5}}], "Nando": [{"e": "BOUGMA JULIENNE", "v": {"Assurance": 16, "Banque": 17, "IMF": 11, "Marché/Institution": 1, "Mobile money": 11}}, {"e": "Kabore Fatoumata", "v": {"Banque": 4, "CNSS": 11, "IMF": 11, "Mobile money": 46, "POSTE-BF": 12}}], "Nazinon": [{"e": "OUEDRAOGO Ramodgwendé", "v": {"CNSS": 2, "IMF": 1, "Marché/Institution": 1, "Mobile money": 5, "POSTE-BF": 3}}, {"e": "ZIDA Asmira Julia", "v": {"Assurance": 1, "Banque": 1, "CNSS": 2, "IMF": 12, "Marché/Institution": 3, "Mobile money": 11, "POSTE-BF": 7}}], "Oubri": [{"e": "Kabore Moubarak", "v": {"Banque": 18, "CNSS": 3, "IMF": 8, "Marché/Institution": 1, "Mobile money": 5, "POSTE-BF": 16}}, {"e": "ZIDOUEMBA Henock", "v": {"Banque": 1, "Mobile money": 17}}], "Sirba": [{"e": "MANO Namoussa", "v": {"Banque": 5, "CNSS": 2, "IMF": 3, "Marché/Institution": 3, "Mobile money": 22, "POSTE-BF": 13}}], "Sourou": [{"e": "Ange kevine somé", "v": {"Mobile money": 10, "POSTE-BF": 6}}, {"e": "BERNARD DRABO", "v": {"CNSS": 13, "Mobile money": 10}}, {"e": "DEMBELE MARCELLIN", "v": {"Assurance": 1, "Mobile money": 10}}, {"e": "Sawadogo Oumarou", "v": {"Banque": 1, "Mobile money": 7}}], "Tannounyan": [{"e": "Hema Kawar Seydou", "v": {"Assurance": 1, "Banque": 4, "CNSS": 2, "IMF": 10, "Marché/Institution": 5, "Mobile money": 9}}, {"e": "Ouattara Orokiya", "v": {"Assurance": 1, "Banque": 4, "CNSS": 4, "IMF": 8, "Marché/Institution": 8, "Mobile money": 6}}], "Yaadga": [{"e": "DIALLO Abdoulaye", "v": {"Banque": 6, "IMF": 4, "Mobile money": 8}}, {"e": "GADIAGA Guéto", "v": {"Assurance": 4, "Banque": 1, "CNSS": 5, "Marché/Institution": 5, "POSTE-BF": 11}}, {"e": "SAWADOGO Boukari", "v": {"Banque": 16, "CNSS": 6, "IMF": 1, "Marché/Institution": 1, "Mobile money": 18, "POSTE-BF": 6}}]}, "asof": "2026-12-09", "n": 1396, "norg": 135};
+const fmt=n=>n.toLocaleString('fr-FR');
+const cap=(q,p)=>Math.min(q,p);
+const pct=(r,p)=>p>0?Math.min(100,r/p*100):0;
+const pf=x=>x.toFixed(1).replace('.',',')+'%';
+function col(x){const c=Math.max(0,Math.min(100,x)); const h=c<=50?c/50*55:55+(c-50)/50*70; return `hsl(${h.toFixed(0)} 72% ${c<=50?68:66}%)`;}
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const T=D.g1.concat(D.g2), R=D.regions;
+const tc=(x)=>`<td class="t" style="background:${col(x)}">${pf(x)}</td>`;
+// ---- vue d'ensemble
+(function(){
+ let h=`<thead><tr><th class="reg" rowspan="2">Région</th>`+T.map((t,i)=>`<th colspan="3" class="${i?'gs':''}">${t}</th>`).join('')+`<th colspan="3" class="gs">Total</th></tr><tr class="s">`+T.concat(['_']).map((t,i)=>['Prévu','Réalisé','Taux'].map((x,j)=>`<th class="${j==0&&i?'gs':''}">${x}</th>`).join('')).join('')+`</tr></thead><tbody>`;
+ const tp=T.map(()=>0),tr=T.map(()=>0);
+ R.forEach((r,ri)=>{h+=`<tr><td class="reg">${r}</td>`;let sp=0,sr=0;
+  T.forEach((t,i)=>{const p=D.plan[t][ri],q=cap(D.real[t][ri],p);sp+=p;sr+=q;tp[i]+=p;tr[i]+=q;
+   h+=`<td class="n ${i?'gs':''}">${fmt(p)}</td><td class="n">${fmt(q)}</td>${tc(pct(q,p))}`});
+  h+=`<td class="n gs">${fmt(sp)}</td><td class="n">${fmt(sr)}</td>${tc(pct(sr,sp))}</tr>`});
+ const SP=sum(tp),SR=sum(tr);
+ h+=`</tbody><tfoot><tr><td class="reg">TOTAL</td>`+T.map((t,i)=>`<td class="${i?'gs':''}">${fmt(tp[i])}</td><td>${fmt(tr[i])}</td>${tc(pct(tr[i],tp[i]))}`).join('')+`<td class="gs">${fmt(SP)}</td><td>${fmt(SR)}</td>${tc(pct(SR,SP))}</tr></tfoot>`;
+ document.getElementById('t1').innerHTML=h;
+ const k=(l,v,b)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${b!=null?`<div class="bar"><i style="width:${Math.min(100,b)}%"></i></div>`:''}</div>`;
+ document.getElementById('kpis').innerHTML=k('Quota prévu',fmt(SP))+k('Réalisé retenu',fmt(SR))+k('Taux global',pf(pct(SR,SP)),pct(SR,SP))+k('Restant à collecter',fmt(SP-SR));
+ document.getElementById('legend').innerHTML='Taux : '+[[0,'0 %'],[25,'25 %'],[50,'50 %'],[75,'75 %'],[100,'100 %']].map(([x,l])=>`<span><i style="background:${col(x)}"></i>${l}</span>`).join('');
+ document.getElementById('asof').textContent='Données au '+D.asof.split('-').reverse().join('/');
+ document.getElementById('norg').textContent=fmt(D.norg);document.getElementById('nres').textContent=fmt(D.n);
+})();
+// ---- par enquêteur
+const rows=[]; // {r,ri,e,v}
+R.forEach((r,ri)=>{const l=D.enq[r]||[]; if(!l.length) rows.push({r,ri,e:null,v:{}}); l.forEach(x=>rows.push({r,ri,e:x.e,v:x.v}));});
+const frs=document.getElementById('fr'),fes=document.getElementById('fe');
+frs.innerHTML='<option value="">Toutes les régions</option>'+R.map(r=>`<option>${r}</option>`).join('');
+const names=[...new Set(rows.filter(x=>x.e).map(x=>x.e))].sort((a,b)=>a.localeCompare(b,'fr'));
+fes.innerHTML='<option value="">Tous les enquêteurs</option>'+names.map(n=>`<option>${n}</option>`).join('');
+function drawEnq(){
+ const fr=frs.value,fe=fes.value;
+ let h=`<thead><tr><th class="reg" rowspan="2">Région</th><th class="en" rowspan="2">Enquêteur</th>`+T.map((t,i)=>`<th colspan="3" class="${i?'gs':''}">${t}</th>`).join('')+`<th colspan="3" class="gs">Total par enquêteur</th></tr><tr class="s">`+T.map((t,i)=>`<th class="${i?'gs':''}">Prévu</th><th>Réalisé</th><th>Taux</th>`).join('')+`<th class="gs">Prévu</th><th>Réalisé</th><th>Taux</th></tr></thead><tbody>`;
+ const sel=rows.filter(x=>(!fr||x.r===fr)&&(!fe||x.e===fe));
+ const regs=[...new Set(sel.map(x=>x.r))];
+ const gp=T.map(()=>0),gr=T.map(()=>0);
+ regs.forEach(r=>{
+  const g=sel.filter(x=>x.r===r), ri=g[0].ri, plan=T.map(t=>D.plan[t][ri]);
+  // total région (réalisé plafonné au quota de la région)
+  const reg=T.map((t,i)=>cap(sum(g.map(x=>x.v[t]||0)),plan[i]));
+  T.forEach((t,i)=>{gp[i]+=plan[i];gr[i]+=reg[i]});
+  g.forEach((x,k)=>{
+   h+=`<tr>`+(k==0?`<td class="reg rowspan" rowspan="${g.length}">${r}</td>`:'')+`<td class="en${x.e?'':' dim'}">${x.e??'Aucune fiche collectée'}</td>`;
+   let sp=0,sr=0;
+   T.forEach((t,i)=>{const q=x.v[t]||0,p=plan[i];sp+=p;sr+=cap(q,p);
+    h+=(k==0?`<td class="n rowspan ${i?'gs':''}" rowspan="${g.length}" style="vertical-align:middle">${fmt(p)}</td>`:'')+`<td class="n${q?'':' dim'}">${fmt(q)}</td>${tc(pct(q,p))}`});
+   h+=(k==0?`<td class="n gs rowspan" rowspan="${g.length}" style="vertical-align:middle">${fmt(sp)}</td>`:'')+`<td class="n">${fmt(sr)}</td>${tc(pct(sr,sp))}</tr>`;
+  });
+ });
+ const SP=sum(gp),SR=sum(gr);
+ h+=`</tbody><tfoot><tr><td class="reg">TOTAL</td><td class="en" style="background:var(--tot)"></td>`+T.map((t,i)=>`<td class="${i?'gs':''}">${fmt(gp[i])}</td><td>${fmt(gr[i])}</td>${tc(pct(gr[i],gp[i]))}`).join('')+`<td class="gs">${fmt(SP)}</td><td>${fmt(SR)}</td>${tc(pct(SR,SP))}</tr></tfoot>`;
+ document.getElementById('t2').innerHTML=h;
+}
+frs.onchange=fes.onchange=drawEnq; drawEnq();
+</script>
+
+</body></html>
